@@ -5,3 +5,7 @@ src-compose/
 vendor/
 
 build.sh
+build-8.2.sh
+build-8.3.sh
+build-8.4.sh
+build-8.5.sh
