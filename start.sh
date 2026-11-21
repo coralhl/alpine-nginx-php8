@@ -1,12 +1,13 @@
 #!/bin/bash
 
-### Enable custom nginx config files if they exist
-if [ -f /var/www/html/conf/nginx.conf ]; then
-  cp /var/www/html/conf/nginx.conf /etc/nginx/nginx.conf
-fi
-
-if [ -f /var/www/html/conf/nginx-site.conf ]; then
-  cp /var/www/html/conf/nginx-site.conf /etc/nginx/conf.d/default.conf
+### Enable custom nginx config files if they exist (nginx flavor only)
+if [ -d /etc/nginx ]; then
+  if [ -f /var/www/html/conf/nginx.conf ]; then
+    cp /var/www/html/conf/nginx.conf /etc/nginx/nginx.conf
+  fi
+  if [ -f /var/www/html/conf/nginx-site.conf ]; then
+    cp /var/www/html/conf/nginx-site.conf /etc/nginx/conf.d/default.conf
+  fi
 fi
 
 ### Display PHP error's or not
@@ -20,8 +21,8 @@ if [ "$PHP_ERRORS_STDERR" == "1" ]; then
   sed -i "s|/var/log/php/error.log|/dev/stderr|" /etc/$PHP_VER/php-fpm.d/www.conf
 fi
 
-### Pass real-ip to logs when behind ELB, etc
-if [[ "$REAL_IP_HEADER" == "1" ]] ; then
+### Pass real-ip to logs when behind ELB, etc (nginx flavor only)
+if [ -f /etc/nginx/conf.d/default.conf ] && [[ "$REAL_IP_HEADER" == "1" ]] ; then
   sed -i "s|#real_ip_header X-Forwarded-For;|real_ip_header X-Forwarded-For;|" /etc/nginx/conf.d/default.conf
   sed -i "s|#set_real_ip_from|set_real_ip_from|" /etc/nginx/conf.d/default.conf
   if [ ! -z "$REAL_IP_FROM" ]; then
@@ -35,9 +36,11 @@ if [ ! -z "$TZ" ]; then
   rm -f /etc/localtime && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 fi
 
-### Set custom webroot
+### Set custom webroot (nginx flavor only)
 if [ ! -z "$WEBROOT" ]; then
-  sed -i "s|root /var/www/html;|root ${WEBROOT};|g" /etc/nginx/conf.d/default.conf
+  if [ -f /etc/nginx/conf.d/default.conf ]; then
+    sed -i "s|root /var/www/html;|root ${WEBROOT};|g" /etc/nginx/conf.d/default.conf
+  fi
 else
   WEBROOT="/var/www/html"
 fi
@@ -131,7 +134,9 @@ PHP_REDIS_SESSION_HOST  = $PHP_REDIS_SESSION_HOST
 ───────────────────────────────────────
 "
 
-chown -R abc:abc /etc/nginx
+if [ -d /etc/nginx ]; then
+  chown -R abc:abc /etc/nginx
+fi
 chown -R abc:abc /etc/supervisor/conf.d/
 chown -R abc:abc /var/log
 

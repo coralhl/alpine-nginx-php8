@@ -1,0 +1,24 @@
+name: verify published versions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "versions.json"
+      - "check-versions.sh"
+      - "*.Dockerfile"
+  schedule:
+    # Daily, 04:17 UTC
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Check image versions against versions.json
+        run: ./check-versions.sh

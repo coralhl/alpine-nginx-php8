@@ -1,0 +1,38 @@
+{
+  "8.2": {
+    "alpine": "3.22.7",
+    "php_min": "8.2.35",
+    "nginx_min": "1.28.3",
+    "security": "known-vulnerable",
+    "note": "Alpine 3.22 has no php82 with the 2026-11-19 fixes; PHP 8.2 EOL 2026-12-31",
+    "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
+  },
+  "8.3": {
+    "alpine": "3.24.4",
+    "php_min": "8.3.37",
+    "nginx_min": "1.30.7",
+    "security": "patched",
+    "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
+  },
+  "8.4": {
+    "alpine": "3.24.4",
+    "php_min": "8.4.28",
+    "nginx_min": "1.30.7",
+    "security": "patched",
+    "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
+  },
+  "8.5": {
+    "alpine": "3.24.4",
+    "php_min": "8.5.13",
+    "nginx_min": "1.30.7",
+    "security": "patched",
+    "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
+  },
+  "latest": {
+    "alpine": "3.24.4",
+    "php_min": "8.5.13",
+    "nginx_min": "1.30.7",
+    "security": "patched",
+    "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
+  }
+}

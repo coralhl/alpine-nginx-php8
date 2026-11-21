@@ -8,6 +8,7 @@ on:
 env:
   REGISTRY: docker.io
   IMAGE_NAME: alpine-nginx-php8
+  FPM_IMAGE_NAME: alpine-php-fpm
   IMAGE_TAG: "8.2"
   IMAGE_PLATFORMS: linux/amd64,linux/arm64
 
@@ -15,33 +16,85 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+
       - name: Checkout Repo
         uses: actions/checkout@v4
       
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
         with:
           platforms: ${{ env.IMAGE_PLATFORMS }}
 
-      - name: Build Image
+
+      - name: Resolve full version tag
+        id: version
+        run: echo "full=$(jq -r '."8.2" | .php_min' versions.json)" >> "$GITHUB_OUTPUT"
+
+
         id: build_image_multiplatform
         # Pinned to a commit: the action has no release tags
         uses: coralhl/buildah-action@01c17028be4c5a4429ada8abba427914d5860c40
         with:
           dockerfile: '82.Dockerfile'
           image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
-          tags: ${{ env.IMAGE_TAG }}
+          tags: ${{ env.IMAGE_TAG }} ${{ steps.version.outputs.full }}
           platforms: ${{ env.IMAGE_PLATFORMS }}
           push: true
           registry: ${{ env.REGISTRY }}
           registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
           registry_password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
-      - name: Copy from DH to REG 8.2
+
+        id: build_fpm_image
+        # Pinned to a commit: the action has no release tags
+        uses: coralhl/buildah-action@01c17028be4c5a4429ada8abba427914d5860c40
+        with:
+          dockerfile: '82.Dockerfile'
+          build_args: FLAVOR=fpm
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FPM_IMAGE_NAME }}
+          tags: ${{ env.IMAGE_TAG }} ${{ steps.version.outputs.full }}
+          platforms: ${{ env.IMAGE_PLATFORMS }}
+          push: true
+          registry: ${{ env.REGISTRY }}
+          registry_username: ${{ secrets.DOCKERHUB_USERNAME }}
+          registry_password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+
         uses: coralhl/skopeo-action@08f6e2f68b5ae8346cda0224144b193018ad61ba
         with:
           source: docker://${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           target: docker://${{ secrets.PRIV_REG }}/${{ secrets.PRIV_REG_USERNAME }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          source_username: ${{ secrets.DOCKERHUB_USERNAME }}
+          source_password: ${{ secrets.DOCKERHUB_PASSWORD }}
+          target_username: ${{ secrets.PRIV_REG_USERNAME }}
+          target_password: ${{ secrets.PRIV_REG_PASSWORD }}
+
+      - name: Copy from DH to REG 8.2 (fpm)
+        uses: coralhl/skopeo-action@08f6e2f68b5ae8346cda0224144b193018ad61ba
+        with:
+          source: docker://${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FPM_IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          target: docker://${{ secrets.PRIV_REG }}/${{ secrets.PRIV_REG_USERNAME }}/${{ env.FPM_IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          source_username: ${{ secrets.DOCKERHUB_USERNAME }}
+          source_password: ${{ secrets.DOCKERHUB_PASSWORD }}
+          target_username: ${{ secrets.PRIV_REG_USERNAME }}
+          target_password: ${{ secrets.PRIV_REG_PASSWORD }}
+
+      - name: Copy from DH to REG full version tag (nginx)
+        uses: coralhl/skopeo-action@08f6e2f68b5ae8346cda0224144b193018ad61ba
+        with:
+          source: docker://${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.full }}
+          target: docker://${{ secrets.PRIV_REG }}/${{ secrets.PRIV_REG_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.full }}
+          source_username: ${{ secrets.DOCKERHUB_USERNAME }}
+          source_password: ${{ secrets.DOCKERHUB_PASSWORD }}
+          target_username: ${{ secrets.PRIV_REG_USERNAME }}
+          target_password: ${{ secrets.PRIV_REG_PASSWORD }}
+
+
+        uses: coralhl/skopeo-action@08f6e2f68b5ae8346cda0224144b193018ad61ba
+        with:
+          source: docker://${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FPM_IMAGE_NAME }}:${{ steps.version.outputs.full }}
+          target: docker://${{ secrets.PRIV_REG }}/${{ secrets.PRIV_REG_USERNAME }}/${{ env.FPM_IMAGE_NAME }}:${{ steps.version.outputs.full }}
           source_username: ${{ secrets.DOCKERHUB_USERNAME }}
           source_password: ${{ secrets.DOCKERHUB_PASSWORD }}
           target_username: ${{ secrets.PRIV_REG_USERNAME }}
