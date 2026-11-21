@@ -12,7 +12,7 @@ ENV TZ=Europe/Moscow
 
 USER root
 
-# Install packages and remove default server definition
+# Install packages. OPcache is compiled into PHP 8.5 in Alpine 3.24, no separate package needed.
 RUN apk --no-cache add ${PHP_VER} \
     ${PHP_VER}-bcmath \
     ${PHP_VER}-cli \
@@ -98,7 +98,7 @@ RUN  mkdir -p /var/log/supervisor \
 # Set path in php-fpm.conf
   && sed -i 's|/etc/php/|/etc/'"$PHP_VER"'/|' /etc/supervisor/conf.d/php-fpm.conf \
 # Allow to start service as non-root and bind to "privileged" ports (ports less than 1024)
-  #&& setcap 'cap_net_bind_service=+ep' /usr/bin/php83 \
+  # && setcap 'cap_net_bind_service=+ep' /usr/bin/${PHP_VER} \
   && chmod +x /start.sh
 
 # Add application

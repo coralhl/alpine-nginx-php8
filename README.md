@@ -8,7 +8,7 @@
 * Uses PHP 8 for better performance, lower CPU usage & memory footprint
 * Optimized for ~20 concurrent users
 * Optimized to use low amount of resources when there's no traffic (by using PHP-FPM's dynamic PM)
-* The servers Nginx, PHP-FPM and supervisord run under a non-privileged user to make it more secure
+* Nginx workers and PHP-FPM run under a non-privileged user (`abc`) for better security. Supervisord, the nginx master process and cron run as root
 * Follows the KISS principle (Keep It Simple, Stupid) to make it easy to understand and adjust the image to your needs
 
 ![nginx 1.30.6](https://img.shields.io/badge/nginx-1.30-brightgreen.svg)
@@ -37,11 +37,11 @@ This image is built on GitHub actions and available on [Docker Hub](https://hub.
 ## Usage
 
 ```
-docker pull coralhl/alpine-nginx-php8/alpine-nginx-php8:latest
+docker pull coralhl/alpine-nginx-php8:latest
 ```
 or
 ```
-docker pull coralhl/alpine-nginx-php8/alpine-nginx-php8:php8.3
+docker pull coralhl/alpine-nginx-php8:8.3
 ```
 
 ### COMPOSE
@@ -68,22 +68,22 @@ services:
 | `php logs` | /var/log/php | php logs is saved here by default |
 
 ### ENVIRONMENT
-| Parameter | Value | Default |
+| Parameter | Description | Default |
 | --- | --- | --- |
-| `TZ` | [Time Zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) | Europe/Moscow |
-| `PUID` | non-privileged user id | 1000 |
-| `PGID` | non-privileged group id | 1000 |
-| `WEBROOT` | for example `/home/user/www` | /var/www/html |
-| `CHOWN_WEBROOT` | 1 (on) / - (off) | 0 (not chown `WEBROOT`) |
-| `ERRORS` | 1 (on) / - (off) | 0 (php_flag[display_errors] = off) |
-| `PHP_ERRORS_STDERR` | 1 (on) / - (off) | 0 (/var/log/php/error.log) |
-| `PHP_MEM_LIMIT` | 1024M | memory_limit = 128M |
-| `PHP_POST_MAX_SIZE` | 2048M | post_max_size = 100M |
-| `PHP_UPLOAD_MAX_FILESIZE` | 3072M | upload_max_filesize = 100M |
-| `PHP_REDIS_SESSION_HOST` | 192.168.1.10 | session.save_handler = files |
-| `REAL_IP_HEADER` | 1 (on) / - (off) | 0 (#real_ip_header X-Forwarded-For; #set_real_ip_from ) |
-| `REAL_IP_FROM` | 192.168.1.0/24 | - |
-| `RUN_SCRIPTS` | 1 (on) / - (off) | 0 (not launch scripts from /var/www/html/scripts/*) |
+| `TZ` | [Time Zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) | `Europe/Moscow` |
+| `PUID` | UID of the non-privileged user `abc` | `1000` |
+| `PGID` | GID of the non-privileged user `abc` | `1000` |
+| `WEBROOT` | Site files path, e.g. `/home/user/www` | `/var/www/html` |
+| `CHOWN_WEBROOT` | `1` — chown `WEBROOT` to `abc` on startup | `0` (no chown) |
+| `ERRORS` | `1` — enable `display_errors` | `0` (`display_errors = off`) |
+| `PHP_ERRORS_STDERR` | `1` — write PHP errors to stderr | `0` (`/var/log/php/error.log`) |
+| `PHP_MEM_LIMIT` | `memory_limit`, e.g. `1024M` | `128M` |
+| `PHP_POST_MAX_SIZE` | `post_max_size`, e.g. `2048M` | `100M` |
+| `PHP_UPLOAD_MAX_FILESIZE` | `upload_max_filesize`, e.g. `3072M` | `100M` |
+| `PHP_REDIS_SESSION_HOST` | Redis host for sessions, e.g. `192.168.1.10` | unset (`session.save_handler = files`) |
+| `REAL_IP_HEADER` | `1` — trust `X-Forwarded-For` from `REAL_IP_FROM` | `0` (disabled) |
+| `REAL_IP_FROM` | Trusted CIDR used when `REAL_IP_HEADER=1` | `172.16.0.0/12` |
+| `RUN_SCRIPTS` | `1` — run files from `/var/www/html/scripts/*` on startup | `0` (no scripts) |
 
 ## Configuration
 In [config/](config/) you'll find the default configuration files for Nginx, PHP and PHP-FPM.
@@ -157,7 +157,7 @@ zlib
 Zend OPcache
 ```
 
+> For PHP 8.5, OPcache is compiled into the binary in Alpine 3.24 — there is no separate `php85-opcache` package to install.
+
 ## BUILT WITH
 * [mimalloc](https://github.com/coralhl/alpine-base-docker)
-
-## TIPS

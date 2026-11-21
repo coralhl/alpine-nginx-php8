@@ -31,7 +31,7 @@ fi
 
 ### Set the desired timezone
 if [ ! -z "$TZ" ]; then
-  sed -i "s|^date.timezone=".*"|date.timezone="'${TZ}'"|" /etc/$PHP_VER/conf.d/custom.ini
+  sed -i "s|^date.timezone=.*|date.timezone=\"${TZ}\"|" /etc/$PHP_VER/conf.d/custom.ini
   rm -f /etc/localtime && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 fi
 
@@ -54,21 +54,34 @@ fi
 
 ### Increase the upload_max_filesize
 if [ ! -z "$PHP_UPLOAD_MAX_FILESIZE" ]; then
-  sed -i "s|upload_max_filesize = 100M|upload_max_filesize= ${PHP_UPLOAD_MAX_FILESIZE}|" /etc/$PHP_VER/conf.d/custom.ini
+  sed -i "s|upload_max_filesize = 100M|upload_max_filesize = ${PHP_UPLOAD_MAX_FILESIZE}|" /etc/$PHP_VER/conf.d/custom.ini
 fi
 
 ### Use redis as session storage
 if [ ! -z "$PHP_REDIS_SESSION_HOST" ]; then
-  sed -i "s|session.save_handler = files|session.save_handler = redis\nsession.save_path = "tcp://'${PHP_REDIS_SESSION_HOST}':6379"|" /etc/$PHP_VER/conf.d/custom.ini
+  # Loaded after custom.ini, so these settings override session.save_handler = files
+  cat > /etc/$PHP_VER/conf.d/zz-redis-session.ini <<EOF
+[Session]
+session.save_handler = redis
+session.save_path = "tcp://${PHP_REDIS_SESSION_HOST}:6379"
+EOF
 fi
 
 ### Run custom scripts
 if [[ "$RUN_SCRIPTS" == "1" ]] ; then
   if [ -d "/var/www/html/scripts/" ]; then
-    # make scripts executable incase they aren't
-    chmod -Rf 750 /var/www/html/scripts/*; sync;
-    # run scripts in number order
-    for i in `ls /var/www/html/scripts/`; do /var/www/html/scripts/$i ; done
+    shopt -s nullglob
+    scripts=(/var/www/html/scripts/*)
+    shopt -u nullglob
+    if [ ${#scripts[@]} -gt 0 ]; then
+      # make scripts executable in case they aren't
+      chmod -Rf 750 "${scripts[@]}"; sync;
+      # run scripts in lexicographic order
+      for script in "${scripts[@]}"; do
+        [ -f "$script" ] || continue
+        "$script"
+      done
+    fi
   else
     echo "Can't find script directory"
   fi
