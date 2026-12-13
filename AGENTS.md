@@ -40,7 +40,7 @@ Before saying a change works, run a real build for at least one flavor and the c
 - Every `8x.Dockerfile` asserts at build time that the resolved PHP/nginx version equals the floor; the build must fail when a floor is not met.
 - `versions.json` is the manifest of floors per tag, and `.github/workflows/verify-versions.yml` re-checks published images against it daily. When a floor is raised, update all four places consistently: the Dockerfile `ARG`, `versions.json`, CI, and README.
 - Alpine branch support differs per PHP branch. As of 2026-11-21: 3.24 serves php83/84/85 with the November fixes; 3.22 is kept only for PHP 8.2, which is documented as known-vulnerable and EOL 2026-12-31. Do not silently move 8.2 to a newer Alpine.
-- nginx floors: `1.30.7` for current images, `1.28.3` for the legacy 3.22 line. Backported patches on 3.22/3.23 report the older version to scanners, so floors there are lower than upstream.
+- nginx floors: `1.30.9` for current images, `1.28.3` for the legacy 3.22 line. Backported patches on 3.22/3.23 report the older version to scanners, so floors there are lower than upstream.
 
 ## Build Order and Dependencies
 

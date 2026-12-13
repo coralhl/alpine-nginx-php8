@@ -10,28 +10,28 @@
   "8.3": {
     "alpine": "3.24.4",
     "php_min": "8.3.37",
-    "nginx_min": "1.30.7",
+    "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "8.4": {
     "alpine": "3.24.4",
     "php_min": "8.4.28",
-    "nginx_min": "1.30.7",
+    "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "8.5": {
     "alpine": "3.24.4",
     "php_min": "8.5.13",
-    "nginx_min": "1.30.7",
+    "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "latest": {
     "alpine": "3.24.4",
     "php_min": "8.5.13",
-    "nginx_min": "1.30.7",
+    "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   }

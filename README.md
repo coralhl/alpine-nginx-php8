@@ -36,18 +36,18 @@ This image is built on GitHub actions and available on [Docker Hub](https://hub.
 
 ## Security and version policy
 
-Versions are **floor constraints** (`php8X~8.4.28`, `nginx~1.30.7`): Alpine may install a newer security revision (`-rN`) of the same upstream branch, but a branch change fails the build. The build asserts that the resolved version matches [versions.json](versions.json) — that is why the published full-version tag is always truthful: a `-rN` bump keeps the tag, a new upstream patch must be recorded in versions.json first, and the same file drives both the CI tag and the daily check in [verify-versions.yml](.github/workflows/verify-versions.yml).
+Versions are **floor constraints** (`php8X~8.4.28`, `nginx~1.30.9`): Alpine may install a newer security revision (`-rN`) of the same upstream branch, but a branch change fails the build. The build asserts that the resolved version matches [versions.json](versions.json) — that is why the published full-version tag is always truthful: a `-rN` bump keeps the tag, a new upstream patch must be recorded in versions.json first, and the same file drives both the CI tag and the daily check in [verify-versions.yml](.github/workflows/verify-versions.yml).
 
 | Tag | Full tag | Alpine base | PHP | nginx | November 2026 PHP CVEs |
 | --- | --- | --- | --- | --- | --- |
-| `latest`, `8.5` | `8.5.13` | 3.24.4 | 8.5.13 | 1.30.7 | fixed |
-| `8.4` | `8.4.28` | 3.24.4 | 8.4.28 | 1.30.7 | fixed |
-| `8.3` | `8.3.37` | 3.24.4 | 8.3.37 | 1.30.7 | fixed |
+| `latest`, `8.5` | `8.5.13` | 3.24.4 | 8.5.13 | 1.30.9 | fixed |
+| `8.4` | `8.4.28` | 3.24.4 | 8.4.28 | 1.30.9 | fixed |
+| `8.3` | `8.3.37` | 3.24.4 | 8.3.37 | 1.30.9 | fixed |
 | `8.2` | `8.2.35` | 3.22.7 | 8.2.35 | 1.28.3 (backported patches) | **not fixed** |
 
 > **PHP 8.2 is kept only for compatibility.** Alpine 3.22/3.23 never received the 19 Nov 2026 PHP security release (9 critical CVEs, including PHP-FPM request smuggling `CVE-2026-129289` and session RCE `CVE-2026-126714`), and PHP 8.2 has no package in Alpine 3.23/3.24. The branch reaches EOL on 31 Dec 2026. Do not use this tag for new deployments.
 
-> Alpine 3.22/3.23 nginx 1.28.3 carries backported fixes for the November 2026 advisories, but reports itself as 1.28.3 to version scanners. Alpine 3.24 uses nginx 1.30.7 where the fixes are upstream.
+> Alpine 3.22/3.23 nginx 1.28.3 carries backported fixes for the November 2026 advisories, but reports itself as 1.28.3 to version scanners. Alpine 3.24 uses nginx 1.30.9, which includes the December 2026 advisories upstream.
 
 > PHP 8.4 moved `imap` out of the bundled extension set. The `8.4` image builds it from PECL `imap-1.0.3` at image build time; the resulting module is kept, temporary build dependencies are removed.
 
