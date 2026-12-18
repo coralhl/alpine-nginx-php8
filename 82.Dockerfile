@@ -77,7 +77,7 @@ RUN apk --no-cache add ${PHP_VER}~${PHP_MIN_VER} \
   && ln -snf /usr/sbin/php-fpm${PHP_VER_NUM} /usr/bin/php-fpm
 
 # Assert the resolved versions match versions.json. CI publishes the PHP patch as a full tag
-# (e.g. 8.4.28), so the image must be exactly this version. A "-rN" security bump still passes,
+# (e.g. 8.4.29), so the image must be exactly this version. A "-rN" security bump still passes,
 # because it does not change the reported version; a new upstream patch must be recorded in
 # versions.json first, which also moves the published full tag.
 RUN php -v | head -1 | grep -q "PHP ${PHP_MIN_VER}" \

@@ -8,29 +8,29 @@
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "8.3": {
-    "alpine": "3.24.4",
-    "php_min": "8.3.37",
+    "alpine": "3.25.1",
+    "php_min": "8.3.38",
     "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "8.4": {
-    "alpine": "3.24.4",
-    "php_min": "8.4.28",
+    "alpine": "3.25.1",
+    "php_min": "8.4.29",
     "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "8.5": {
-    "alpine": "3.24.4",
-    "php_min": "8.5.13",
+    "alpine": "3.25.1",
+    "php_min": "8.5.14",
     "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]
   },
   "latest": {
-    "alpine": "3.24.4",
-    "php_min": "8.5.13",
+    "alpine": "3.25.1",
+    "php_min": "8.5.14",
     "nginx_min": "1.30.9",
     "security": "patched",
     "images": ["coralhl/alpine-nginx-php8", "coralhl/alpine-php-fpm"]

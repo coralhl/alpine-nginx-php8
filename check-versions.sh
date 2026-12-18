@@ -58,7 +58,7 @@ while IFS=$'\t' read -r tag php_min nginx_min images; do
   for repo in "${repos[@]}"; do
     # minor / latest tag: must be at or above the floor
     check_image "$repo" "$tag" "$php_min" "$nginx_min" 0 || status=1
-    # full-version tag, e.g. coralhl/alpine-nginx-php8:8.4.28
+    # full-version tag, e.g. coralhl/alpine-nginx-php8:8.4.29
     if [ "$tag" != "latest" ]; then
       check_image "$repo" "$php_min" "$php_min" "$nginx_min" 1 || status=1
     fi

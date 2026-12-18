@@ -16,8 +16,8 @@ This repository is the single source for two Docker image families built from th
 DOCKER_BUILDKIT=1 docker build --check -f 84.Dockerfile .
 
 # Build both flavors locally against a local test base
-docker build --build-arg BASE_IMAGE=local/alpine-base-test:3.24.4 -f 84.Dockerfile -t local/php84-nginx:8.4 .
-docker build --build-arg BASE_IMAGE=local/alpine-base-test:3.24.4 --build-arg FLAVOR=fpm -f 84.Dockerfile -t local/php84-fpm:8.4 .
+docker build --build-arg BASE_IMAGE=local/alpine-base-test:3.25.1 -f 84.Dockerfile -t local/php84-nginx:8.4 .
+docker build --build-arg BASE_IMAGE=local/alpine-base-test:3.25.1 --build-arg FLAVOR=fpm -f 84.Dockerfile -t local/php84-fpm:8.4 .
 
 # Smoke test a built image
 docker run --rm local/php84-nginx:8.4 sh -c 'php -v | head -1; nginx -v 2>&1 || echo "no nginx"; php -m | grep -i "^imap$"; grep "^listen" /etc/php84/php-fpm.d/www.conf'
@@ -39,7 +39,7 @@ Before saying a change works, run a real build for at least one flavor and the c
 - Versions are pinned by **floor constraints** (`pkg~version`), not by exact `pkgver-rN`. This keeps upstream `rN` security bumps flowing automatically.
 - Every `8x.Dockerfile` asserts at build time that the resolved PHP/nginx version equals the floor; the build must fail when a floor is not met.
 - `versions.json` is the manifest of floors per tag, and `.github/workflows/verify-versions.yml` re-checks published images against it daily. When a floor is raised, update all four places consistently: the Dockerfile `ARG`, `versions.json`, CI, and README.
-- Alpine branch support differs per PHP branch. As of 2026-11-21: 3.24 serves php83/84/85 with the November fixes; 3.22 is kept only for PHP 8.2, which is documented as known-vulnerable and EOL 2026-12-31. Do not silently move 8.2 to a newer Alpine.
+- Alpine branch support differs per PHP branch. As of 2026-12-18: 3.25 serves php83/84/85 with the December fixes; 3.22 is kept only for PHP 8.2, which is documented as known-vulnerable and EOL 2026-12-31. Do not silently move 8.2 to a newer Alpine.
 - nginx floors: `1.30.9` for current images, `1.28.3` for the legacy 3.22 line. Backported patches on 3.22/3.23 report the older version to scanners, so floors there are lower than upstream.
 
 ## Build Order and Dependencies
@@ -72,7 +72,7 @@ Before saying a change works, run a real build for at least one flavor and the c
 - Keep the daily verification job separate from build workflows.
 
 ### Naming
-- Image tags: PHP minor version (`8.2` … `8.5`) plus `latest` for the current default, and the full-version tag taken from `versions.json` (`8.4.28`). Both families publish the same set.
+- Image tags: PHP minor version (`8.2` … `8.5`) plus `latest` for the current default, and the full-version tag taken from `versions.json` (`8.4.29`). Both families publish the same set.
 - The full tag is derived in CI from `versions.json` (`Resolve full version tag` step), so it must not be hardcoded in a workflow. It is truthful only because the build asserts the resolved PHP version equals the manifest — if a new upstream patch is resolved, the build fails and `versions.json` must be updated first, which moves the full tag.
 - `check-versions.sh` checks both forms: the minor/latest tag against the floor, the full tag against exact equality.
 - Dockerfile names match the tag: `84.Dockerfile` for `8.4`.
